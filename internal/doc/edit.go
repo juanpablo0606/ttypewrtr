@@ -39,3 +39,35 @@ func diff(before, after string) Edit {
 	}
 
 }
+
+// shiftSpans moves the spans of a text so they follow an edit of that
+// text. Spans after the edit move by the change in size, spans inside the
+// removed part shrink or disappear, and text added strictly inside a span
+// becomes part of it. Text added right at the start or end of a span does
+// not.
+func shiftSpans(spans []Span, e Edit) []Span {
+	sizeOfChange := len(e.Added) - e.Removed
+	newSpans := []Span{}
+
+	for _, s := range spans {
+		start := s.Start
+		end := s.End
+		if s.Start < e.Pos {
+		} else if s.Start >= e.Pos+e.Removed {
+			start += sizeOfChange
+		} else {
+			start = e.Pos + len(e.Added)
+		}
+
+		if s.End <= e.Pos {
+		} else if s.End >= e.Pos+e.Removed {
+			end += sizeOfChange
+		} else {
+			end = e.Pos
+		}
+
+		newSpans = appendSpan(newSpans, Span{start, end, s.Style})
+	}
+
+	return newSpans
+}
