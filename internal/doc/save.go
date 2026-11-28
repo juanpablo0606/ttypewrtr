@@ -138,12 +138,12 @@ func writePara(p Para) string {
 	if p.Text == "" {
 		return "&nbsp;"
 	}
-	kindPrefix := prefix(p)
-	return kindPrefix + writeInline(p.Text, p.Spans)
+	prefix := kindPrefix(p)
+	return prefix + writeInline(p.Text, p.Spans)
 
 }
 
-func prefix(p Para) string {
+func kindPrefix(p Para) string {
 	switch p.Kind {
 	case KindHeading:
 		return strings.Repeat("#", p.Level) + " "
@@ -185,13 +185,10 @@ func Save(d Doc) []byte {
 			}
 			if p.Align != AlignDefault {
 				blocks = append(blocks, fenceLine(p.Align))
-
 			}
 			curAlign = p.Align
 		}
-
 		blocks = append(blocks, writePara(p))
-
 	}
 
 	if curAlign != AlignDefault {
