@@ -89,7 +89,7 @@ func writeInline(text string, spans []Span) string {
 				k++
 			}
 		}
-		if len(open) > k {
+		if len(open) >= k {
 			open = open[:len(open)-k]
 		}
 
@@ -100,12 +100,17 @@ func writeInline(text string, spans []Span) string {
 			}
 		}
 		piece := text[s.Start:s.End]
+		if s.Style != Code {
+			piece = escapeText(piece)
+		}
 		b.WriteString(piece)
 
 	}
-	for i := len(open) - 1; i > 0; i-- {
-		b.WriteString(marker(open[i]))
+
+	for _, o := range slices.Backward(open) {
+		b.WriteString(marker(o))
 	}
+
 	return b.String()
 }
 
