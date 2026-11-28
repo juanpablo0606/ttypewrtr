@@ -97,8 +97,9 @@ func Load(src []byte) Doc {
 
 	add := func(kind Kind, level int, block ast.Node) {
 		text, spans := inline(block, src)
-		if kind == KindBody {
-			if a, ok := parseFence(text); ok {
+		if kind == KindBody && block.Lines().Len() == 1 {
+			seg := block.Lines().At(0)
+			if a, ok := parseFence(string(seg.Value(src))); ok {
 				align = a
 				return
 			}
