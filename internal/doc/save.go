@@ -82,15 +82,20 @@ func writeInline(text string, spans []Span) string {
 	open := []Style{}
 
 	for _, s := range seg {
-		k := 0
-		for _, o := range slices.Backward(open) {
+		k := -1
+		for i, o := range open {
 			if !s.Style.Has(o) {
-				b.WriteString(marker(o))
-				k++
+				k = i
+				break
 			}
 		}
-		if len(open) >= k {
-			open = open[:len(open)-k]
+
+		if k != -1 {
+			for len(open) > k {
+				last := open[len(open)-1]
+				b.WriteString(marker(last))
+				open = open[:len(open)-1]
+			}
 		}
 
 		for _, styl := range order {
@@ -100,7 +105,7 @@ func writeInline(text string, spans []Span) string {
 			}
 		}
 		piece := text[s.Start:s.End]
-		if s.Style.Has(Code) {
+		if !s.Style.Has(Code) {
 			piece = escapeText(piece)
 		}
 		b.WriteString(piece)
