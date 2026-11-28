@@ -11,23 +11,22 @@ func escapeText(text string) string {
 	digits := 0
 	for digits < len(r) && r[digits] >= '0' && r[digits] <= '9' {
 		digits++
-		numbered := digits > 0 &&
-			digits < len(r) && (r[digits] == '.' || r[digits] == ')') &&
-			(digits+1 == len(r) || r[digits+1] == ' ')
+	}
+	numbered := digits > 0 &&
+		digits < len(r) && (r[digits] == '.' || r[digits] == ')') &&
+		(digits+1 == len(r) || r[digits+1] == ' ')
 
-		for i, c := range r {
-			if c == '&' {
-				b.WriteString("&amp;")
-				continue
-			}
-			if strings.ContainsRune("\\*_`[]<", c) ||
-				(i == 0 && strings.ContainsRune("#>-+:", c)) ||
-				(numbered && i == digits) {
-				b.WriteByte('\\')
-			}
-			b.WriteRune(c)
+	for i, c := range r {
+		if c == '&' {
+			b.WriteString("&amp;")
+			continue
 		}
-
+		if strings.ContainsRune("\\*_`[]<", c) ||
+			(i == 0 && strings.ContainsRune("#>-+:", c)) ||
+			(numbered && i == digits) {
+			b.WriteByte('\\')
+		}
+		b.WriteRune(c)
 	}
 	return b.String()
 }
