@@ -180,10 +180,13 @@ func Save(d Doc) []byte {
 
 	for _, p := range d.Paras {
 		if p.Align != curAlign {
-			blocks = append(blocks, fenceLine(AlignDefault))
-		}
-		if p.Align != AlignDefault {
-			blocks = append(blocks, fenceLine(p.Align))
+			if curAlign != AlignDefault {
+				blocks = append(blocks, fenceLine(AlignDefault))
+			}
+			if p.Align != AlignDefault {
+				blocks = append(blocks, fenceLine(p.Align))
+
+			}
 			curAlign = p.Align
 		}
 
