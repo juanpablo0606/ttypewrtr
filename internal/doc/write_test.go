@@ -34,7 +34,14 @@ func report(rows ...[2]string) string {
 	}
 	b.WriteString("\n")
 	for _, r := range rows {
-		fmt.Fprintf(&b, "    %-*s │ %s\n", width, r[0], r[1])
+		// a value with several lines keeps them aligned under the first one
+		for i, line := range strings.Split(r[1], "\n") {
+			key := r[0]
+			if i > 0 {
+				key = ""
+			}
+			fmt.Fprintf(&b, "    %-*s │ %s\n", width, key, line)
+		}
 	}
 	return b.String()
 }

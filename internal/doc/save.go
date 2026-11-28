@@ -130,3 +130,65 @@ func marker(s Style) string {
 	}
 	return ""
 }
+
+// writePara writes one paragraph as a markdown block: its prefix for its
+// kind, then its text with styles. Alignment is not written here.
+func writePara(p Para) string {
+
+	if p.Text == "" {
+		return "&nbsp;"
+	}
+	prefix := prefix(p)
+	return prefix + writeInline(p.Text, p.Spans)
+
+}
+
+func prefix(p Para) string {
+	switch p.Kind {
+	case KindHeading:
+		return strings.Repeat("#", p.Level) + " "
+	case KindQuote:
+		return "> "
+	case KindListItem:
+		return "- "
+	}
+	return ""
+}
+
+// fenceLine returns the line that opens a block with alignment a, like
+// "::: center". For AlignDefault it returns ":::", which closes a block.
+func fenceLine(a Align) string {
+	for s, fa := range fenceAligns {
+		if fa == a {
+			return s
+		}
+	}
+	return ""
+}
+
+// Save writes d as a markdown document that Load reads back as the same
+// Doc. Blocks are separated by a blank line, and the file ends with a
+// newline. Neighbor paragraphs with the same alignment share one block.
+func Save(d Doc) []byte {
+	blocks := []string{}
+	actualAlign := AlignDefault
+
+	if d.Paras == nil {
+		return []byte{}
+	}
+
+	for _, p := range d.Paras {
+		if p.Align != actualAlign {
+			blocks = append(blocks, fenceLine(p.Align))
+			actualAlign = p.Align
+		}
+		blocks = append(blocks, writePara(p))
+
+	}
+	if actualAlign != AlignDefault {
+		blocks = append(blocks, fenceLine(AlignDefault))
+	}
+	s := strings.Join(blocks, "\n\n") + "\n"
+	return []byte(s)
+
+}
