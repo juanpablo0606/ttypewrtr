@@ -170,24 +170,29 @@ func fenceLine(a Align) string {
 // Doc. Blocks are separated by a blank line, and the file ends with a
 // newline. Neighbor paragraphs with the same alignment share one block.
 func Save(d Doc) []byte {
-	blocks := []string{}
-	curAlign := AlignDefault
 
 	if len(d.Paras) == 0 {
 		return []byte{}
 	}
 
+	blocks := []string{}
+	curAlign := AlignDefault
+
 	for _, p := range d.Paras {
 		if p.Align != curAlign {
-			blocks = append(blocks, fenceLine(curAlign))
+			blocks = append(blocks, fenceLine(AlignDefault))
+		}
+		if p.Align != AlignDefault {
 			blocks = append(blocks, fenceLine(p.Align))
 			curAlign = p.Align
 		}
+
 		blocks = append(blocks, writePara(p))
 
 	}
+
 	if curAlign != AlignDefault {
-		blocks = append(blocks, fenceLine(curAlign))
+		blocks = append(blocks, fenceLine(AlignDefault))
 	}
 	s := strings.Join(blocks, "\n\n") + "\n"
 	return []byte(s)
