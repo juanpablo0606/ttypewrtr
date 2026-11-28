@@ -138,8 +138,8 @@ func writePara(p Para) string {
 	if p.Text == "" {
 		return "&nbsp;"
 	}
-	prefix := prefix(p)
-	return prefix + writeInline(p.Text, p.Spans)
+	kindPrefix := prefix(p)
+	return kindPrefix + writeInline(p.Text, p.Spans)
 
 }
 
@@ -171,22 +171,23 @@ func fenceLine(a Align) string {
 // newline. Neighbor paragraphs with the same alignment share one block.
 func Save(d Doc) []byte {
 	blocks := []string{}
-	actualAlign := AlignDefault
+	curAlign := AlignDefault
 
-	if d.Paras == nil {
+	if len(d.Paras) == 0 {
 		return []byte{}
 	}
 
 	for _, p := range d.Paras {
-		if p.Align != actualAlign {
+		if p.Align != curAlign {
+			blocks = append(blocks, fenceLine(curAlign))
 			blocks = append(blocks, fenceLine(p.Align))
-			actualAlign = p.Align
+			curAlign = p.Align
 		}
 		blocks = append(blocks, writePara(p))
 
 	}
-	if actualAlign != AlignDefault {
-		blocks = append(blocks, fenceLine(AlignDefault))
+	if curAlign != AlignDefault {
+		blocks = append(blocks, fenceLine(curAlign))
 	}
 	s := strings.Join(blocks, "\n\n") + "\n"
 	return []byte(s)
