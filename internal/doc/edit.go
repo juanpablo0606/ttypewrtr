@@ -1,6 +1,9 @@
 package doc
 
-import "unicode/utf8"
+import (
+	"strings"
+	"unicode/utf8"
+)
 
 // Edit describes one change in a text: at byte Pos, Removed bytes were
 // deleted and Added was inserted in their place.
@@ -70,4 +73,49 @@ func shiftSpans(spans []Span, e Edit) []Span {
 	}
 
 	return newSpans
+}
+
+// flatten returns the whole text of d, one paragraph per line, and the
+// spans of all its paragraphs with positions in that whole text.
+func (d Doc) flatten() (string, []Span) {
+
+	out := []Span{}
+	last := 0
+	for _, p := range d.Paras {
+		for _, s := range p.Spans {
+			s.Start += last
+			s.End += last
+			out = appendSpan(out, s)
+		}
+		//+1 for the \n
+		last += len(p.Text) + 1
+	}
+	return d.Text(), out
+}
+
+// splitLines splits text into lines and gives each line its own spans,
+// with positions relative to the start of the line. A span that crosses a
+// line break is cut into one piece per line, and line breaks themselves are
+// never part of a span.
+func splitLines(text string, spans []Span) ([]string, [][]Span) {
+
+	splits := strings.Split(text, "\n")
+	outSpans := make([][]Span, len(splits))
+
+	lineStart := 0
+	for i, l := range splits {
+		lineEnd := lineStart + len(l)
+		for _, s := range spans {
+			cut := Span{
+				Start: max(s.Start, lineStart) - lineStart,
+				End:   min(s.End, lineEnd) - lineStart,
+				Style: s.Style,
+			}
+
+			outSpans[i] = appendSpan(outSpans[i], cut)
+		}
+		lineStart += len(l) + 1
+	}
+	return splits, outSpans
+
 }
