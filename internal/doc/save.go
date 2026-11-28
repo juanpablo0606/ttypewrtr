@@ -42,46 +42,46 @@ func segments(text string, spans []Span) []Span {
 	}
 
 	if spans == nil {
-		return []Span{Span{
+		return []Span{{
 			Start: 0,
 			End:   len(text),
 			Style: Plain,
-		},
-		}
+		}}
 	}
 
 	textIndex := 0
 
-	for i, s := range spans {
+	for _, s := range spans {
 
-		if s.Start > textIndex {
-			segment = appendSpan(segment, Span{
-				Start: textIndex,
-				End:   s.Start,
-				Style: Plain,
-			})
-		}
+		segment = appendSpan(segment, Span{
+			Start: textIndex,
+			End:   s.Start,
+			Style: Plain,
+		})
+
 		segment = appendSpan(segment, s)
-		if i == len(spans)-1 && s.End < len(text) {
-			segment = appendSpan(segment, Span{
-				Start: s.End,
-				End:   len(text),
-				Style: Plain,
-			})
-		}
+
 		textIndex = s.End
+	}
+	last := len(spans) - 1
+	if spans[last].End < len(text) {
+		segment = appendSpan(segment, Span{
+			Start: spans[last].End,
+			End:   len(text),
+			Style: Plain,
+		})
 	}
 
 	return segment
 }
 
 func writeInline(text string, spans []Span) string {
-	seg := segments(text, spans)
+	segs := segments(text, spans)
 	order := []Style{Bold, Italic, Code}
 	var b strings.Builder
 	open := []Style{}
 
-	for _, s := range seg {
+	for _, s := range segs {
 		k := -1
 		for i, o := range open {
 			if !s.Style.Has(o) {
