@@ -119,3 +119,54 @@ func splitLines(text string, spans []Span) ([]string, [][]Span) {
 	return splits, outSpans
 
 }
+
+// Apply returns d updated after its text changed from d.Text() to after.
+// Styles follow the text. Paragraphs keep their kind, level and alignment;
+// the paragraphs the edit creates or joins (for example with Enter or
+// Backspace) take those of the paragraph where the edit starts.
+func (d Doc) Apply(after string) Doc {
+	before, spans := d.flatten()
+
+	e := diff(before, after)
+
+	if e.Removed == 0 && e.Added == "" {
+		return d
+	}
+
+	spans = shiftSpans(spans, e)
+
+	lines, lineSpans := splitLines(after, spans)
+
+	first := strings.Count(before[:e.Pos], "\n")
+	removed := strings.Count(before[e.Pos:e.Pos+e.Removed], "\n")
+	added := strings.Count(e.Added, "\n")
+
+	get := func(i int) Para {
+		if i < len(d.Paras) {
+			return d.Paras[i]
+		}
+		return Para{}
+	}
+
+	var out Doc
+	for j, line := range lines {
+		var src int
+		if j < first {
+			src = j // before the edit: the same paragraph
+		} else if j <= first+added {
+			src = first // made or touched by the edit: the one where it started
+		} else {
+			src = j - added + removed // after the edit: moved by the line breaks
+		}
+
+		old := get(src)
+		out.Paras = append(out.Paras, Para{
+			Kind:  old.Kind,
+			Level: old.Level,
+			Align: old.Align,
+			Text:  line,
+			Spans: lineSpans[j],
+		})
+	}
+	return out
+}
