@@ -1,10 +1,43 @@
 package doc
 
 import (
+	"fmt"
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 )
+
+// describe shows spans together with the text they cover, so a failure
+// reads like  [Plain "hola "] [Bold "mundo"]  instead of numbers.
+func describe(text string, spans []Span) string {
+	if len(spans) == 0 {
+		return "(none)"
+	}
+	var parts []string
+	for _, s := range spans {
+		piece := "?"
+		if s.Start >= 0 && s.End <= len(text) && s.Start <= s.End {
+			piece = text[s.Start:s.End]
+		}
+		parts = append(parts, fmt.Sprintf("[%s %q %d..%d]", s.Style, piece, s.Start, s.End))
+	}
+	return strings.Join(parts, " ")
+}
+
+// report builds a small table for a failed case: one row per item.
+func report(rows ...[2]string) string {
+	var b strings.Builder
+	width := 0
+	for _, r := range rows {
+		width = max(width, len(r[0]))
+	}
+	b.WriteString("\n")
+	for _, r := range rows {
+		fmt.Fprintf(&b, "    %-*s │ %s\n", width, r[0], r[1])
+	}
+	return b.String()
+}
 
 func TestSegments(t *testing.T) {
 	tests := []struct {
@@ -28,12 +61,25 @@ func TestSegments(t *testing.T) {
 		{"two styles touching", "ab", []Span{{0, 1, Bold}, {1, 2, Italic}}, []Span{
 			{0, 1, Bold}, {1, 2, Italic},
 		}},
+		{"plain between two styles", "a b", []Span{{0, 1, Bold}, {2, 3, Italic}}, []Span{
+			{0, 1, Bold}, {1, 2, Plain}, {2, 3, Italic},
+		}},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := segments(tt.text, tt.spans); !slices.Equal(got, tt.want) {
-				t.Errorf("segments(%q, %v)\n got  %v\n want %v", tt.text, tt.spans, got, tt.want)
+			got := segments(tt.text, tt.spans)
+			// nil and an empty list mean the same here
+			if len(got) == 0 && len(tt.want) == 0 {
+				return
+			}
+			if !slices.Equal(got, tt.want) {
+				t.Error(report(
+					[2]string{"text", fmt.Sprintf("%q", tt.text)},
+					[2]string{"spans", describe(tt.text, tt.spans)},
+					[2]string{"got", describe(tt.text, got)},
+					[2]string{"want", describe(tt.text, tt.want)},
+				))
 			}
 		})
 	}
@@ -68,8 +114,14 @@ func TestWriteInline(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := writeInline(tt.text, tt.spans); got != tt.want {
-				t.Errorf("writeInline(%q, %v) = %q, want %q", tt.text, tt.spans, got, tt.want)
+			got := writeInline(tt.text, tt.spans)
+			if got != tt.want {
+				t.Error(report(
+					[2]string{"text", fmt.Sprintf("%q", tt.text)},
+					[2]string{"segments", describe(tt.text, segments(tt.text, tt.spans))},
+					[2]string{"got", got},
+					[2]string{"want", tt.want},
+				))
 			}
 		})
 	}
@@ -109,8 +161,23 @@ func TestWriteInlineRoundTrip(t *testing.T) {
 		md := writeInline(tt.text, tt.spans)
 		got := Load([]byte(md)).Paras
 		want := []Para{{Text: tt.text, Spans: tt.spans}}
-		if !reflect.DeepEqual(got, want) {
-			t.Errorf("text %q with %v, written as %q, loads as %+v", tt.text, tt.spans, md, got)
+		if reflect.DeepEqual(got, want) {
+			continue
 		}
+
+		loadedText, loadedSpans := "(no paragraph)", "(none)"
+		if len(got) == 1 {
+			loadedText = fmt.Sprintf("%q", got[0].Text)
+			loadedSpans = describe(got[0].Text, got[0].Spans)
+		} else if len(got) > 1 {
+			loadedText = fmt.Sprintf("%d paragraphs, want 1", len(got))
+		}
+		t.Error(report(
+			[2]string{"1. text", fmt.Sprintf("%q", tt.text)},
+			[2]string{"   spans", describe(tt.text, tt.spans)},
+			[2]string{"2. written as", md},
+			[2]string{"3. loads as text", loadedText},
+			[2]string{"   spans", loadedSpans},
+		))
 	}
 }

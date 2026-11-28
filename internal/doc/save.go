@@ -81,13 +81,16 @@ func writeInline(text string, spans []Span) string {
 	var b strings.Builder
 	open := []Style{}
 
-	for i, s := range seg {
-		for j, o := range open {
+	for _, s := range seg {
+		k := 0
+		for _, o := range open {
 			if !s.Style.Has(o) {
 				b.WriteString(marker(o))
-				//remove from slice
-				open = append(open[:j], open[j:]...)
+				k++
 			}
+		}
+		if len(open) > k {
+			open = open[:len(open)-k]
 		}
 
 		for _, styl := range order {
@@ -99,10 +102,9 @@ func writeInline(text string, spans []Span) string {
 		piece := text[s.Start:s.End]
 		b.WriteString(piece)
 
-		if i == len(seg)-1 {
-			b.WriteString(marker(s.Style))
-		}
-
+	}
+	for i := len(open) - 1; i > 0; i-- {
+		b.WriteString(marker(open[i]))
 	}
 	return b.String()
 }
