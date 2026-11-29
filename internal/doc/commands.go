@@ -17,14 +17,14 @@ func (d Doc) ToggleHeading(i, level int) Doc {
 		out[i].Kind = KindHeading
 	}
 
-	return Doc{out}
+	return Doc{Paras: out}
 }
 
 // ToggleKind makes paragraph i of kind k (KindQuote or KindListItem). If it
 // already is of that kind, it becomes a normal paragraph.
 func (d Doc) ToggleKind(i int, k Kind) Doc {
 	out := slices.Clone(d.Paras)
-	if i >= len(d.Paras) || i < 0 {
+	if i >= len(out) || i < 0 {
 		return d
 	}
 	if d.Paras[i].Kind == k {
@@ -33,7 +33,7 @@ func (d Doc) ToggleKind(i int, k Kind) Doc {
 		out[i].Kind = k
 		out[i].Level = 0
 	}
-	return Doc{out}
+	return Doc{Paras: out}
 }
 
 // ToggleAlign gives paragraph i the alignment a. If it already has it, it
@@ -48,5 +48,14 @@ func (d Doc) ToggleAlign(i int, a Align) Doc {
 	} else {
 		out[i].Align = a
 	}
-	return Doc{out}
+	return Doc{Paras: out}
 }
+
+// toggleSpans toggles style s on the bytes [start, end) of a text with the
+// given spans. If all of that range already has s, s is removed from it;
+// if not, s is added to all of it. Other styles in the range are kept.
+func toggleSpans(text string, spans []Span, start, end int, s Style) []Span
+
+// ToggleStyle toggles style s on the bytes [start, end) of paragraph i,
+// like toggleSpans. It returns a new Doc and leaves d as it was.
+func (d Doc) ToggleStyle(i, start, end int, s Style) Doc
