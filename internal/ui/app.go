@@ -27,32 +27,33 @@ func (a App) Init() tea.Cmd {
 
 // Update handles window size changes and passes every message to the editor.
 func (a App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	switch msg := msg.(type) {
+	switch m := msg.(type) {
 	case tea.WindowSizeMsg:
-		l := computeLayout(msg.Height, msg.Width)
+		l := computeLayout(m.Height, m.Width)
 		a.layout = l
-		msg.Height = l.Height - 2
-		msg.Width = l.Width - 2
+		m.Height = l.BodyHeight - 2
+		m.Width = l.PageWidth - 2
+		msg = m
 	}
 	next, cmd := a.editor.Update(msg)
 	a.editor = next.(editor.Model)
 
-	return next, cmd
+	return a, cmd
 
 }
 
 // View draws the five regions with the editor inside the page.
 func (a App) View() tea.View {
-	header := box(a.layout.HeaderHeight, a.layout.Width, "ttypewrtr")
-	textArea := box(a.layout.BodyHeight, a.layout.PageWidth, "")
+	header := box(a.layout.Width, a.layout.HeaderHeight, "ttypewrtr")
+	textArea := box(a.layout.PageWidth, a.layout.BodyHeight, a.editor.View().Content)
 	body := ""
 	if a.layout.SideWidth > 0 {
-		side := box(a.layout.BodyHeight, a.layout.SideWidth, "")
+		side := box(a.layout.SideWidth, a.layout.BodyHeight, "")
 		body = lipgloss.JoinHorizontal(lipgloss.Top, side, textArea, side)
 	} else {
 		body = textArea
 	}
-	footer := box(a.layout.FooterHeight, a.layout.PageWidth, "")
+	footer := box(a.layout.Width, a.layout.FooterHeight, "")
 
 	page := lipgloss.JoinVertical(lipgloss.Left, header, body, footer)
 	return tea.NewView(page)
