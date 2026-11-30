@@ -45,7 +45,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	app := ui.New(m)
+	app := ui.New(m, ui.DefaultTheme())
 
 	//initialize bubbletea
 	p := tea.NewProgram(app)

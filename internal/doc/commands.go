@@ -54,8 +54,8 @@ func (d Doc) ToggleAlign(i int, a Align) Doc {
 // toggleSpans toggles style s on the bytes [start, end) of a text with the
 // given spans. If all of that range already has s, s is removed from it;
 // if not, s is added to all of it. Other styles in the range are kept.
-func toggleSpans(text string, spans []Span, start, end int, s Style) []Span
+//func toggleSpans(text string, spans []Span, start, end int, s Style) []Span
 
 // ToggleStyle toggles style s on the bytes [start, end) of paragraph i,
 // like toggleSpans. It returns a new Doc and leaves d as it was.
-func (d Doc) ToggleStyle(i, start, end int, s Style) Doc
+//func (d Doc) ToggleStyle(i, start, end int, s Style) Doc

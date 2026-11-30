@@ -11,12 +11,14 @@ import (
 type App struct {
 	editor editor.Model
 	layout Layout
+	theme  Theme
 }
 
 // New returns an App with ed inside its page.
-func New(ed editor.Model) App {
+func New(ed editor.Model, th Theme) App {
 	return App{
 		editor: ed,
+		theme:  th,
 	}
 }
 
@@ -44,22 +46,22 @@ func (a App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 // View draws the five regions with the editor inside the page.
 func (a App) View() tea.View {
-	header := box(a.layout.Width, a.layout.HeaderHeight, "ttypewrtr")
-	textArea := box(a.layout.PageWidth, a.layout.BodyHeight, a.editor.View().Content)
-	body := ""
+	headerText := a.theme.titleStyle()
+	header := a.box(a.layout.Width, a.layout.HeaderHeight, headerText.Render("ttypewrtr"))
+	screen := a.box(a.layout.PageWidth, a.layout.BodyHeight, a.editor.View().Content)
+	body := screen
 	if a.layout.SideWidth > 0 {
-		side := box(a.layout.SideWidth, a.layout.BodyHeight, "")
-		body = lipgloss.JoinHorizontal(lipgloss.Top, side, textArea, side)
-	} else {
-		body = textArea
+		side := a.box(a.layout.SideWidth, a.layout.BodyHeight, "")
+		body = lipgloss.JoinHorizontal(lipgloss.Top, side, screen, side)
 	}
-	footer := box(a.layout.Width, a.layout.FooterHeight, "")
+
+	footer := a.box(a.layout.Width, a.layout.FooterHeight, "")
 
 	page := lipgloss.JoinVertical(lipgloss.Left, header, body, footer)
 	return tea.NewView(page)
 
 }
 
-func box(w, h int, content string) string {
-	return lipgloss.NewStyle().Width(w).Height(h).Border(lipgloss.RoundedBorder()).Render(content)
+func (a App) box(w, h int, content string) string {
+	return a.theme.boxStyle().Width(w).Height(h).Render(content)
 }
