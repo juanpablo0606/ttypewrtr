@@ -7,6 +7,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/juanpablo0606/ttypewrtr/internal/config"
 	"github.com/juanpablo0606/ttypewrtr/internal/editor"
+	"github.com/juanpablo0606/ttypewrtr/internal/ui"
 )
 
 func main() {
@@ -44,8 +45,10 @@ func main() {
 		os.Exit(1)
 	}
 
+	app := ui.New(m)
+
 	//initialize bubbletea
-	p := tea.NewProgram(m)
+	p := tea.NewProgram(app)
 	if _, err := p.Run(); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
