@@ -29,7 +29,7 @@ func (a App) Init() tea.Cmd {
 func (a App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch m := msg.(type) {
 	case tea.WindowSizeMsg:
-		l := computeLayout(m.Height, m.Width)
+		l := computeLayout(m.Width, m.Height)
 		a.layout = l
 		m.Height = l.BodyHeight - 2
 		m.Width = l.PageWidth - 2
