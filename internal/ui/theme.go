@@ -1,7 +1,12 @@
 package ui
 
-import "charm.land/lipgloss/v2"
+import (
+	"charm.land/lipgloss/v2"
+	"github.com/juanpablo0606/ttypewrtr/internal/config"
+)
 
+// Theme holds the colors and the border shape of the whole screen.
+// Colors are hex strings like "#e8e1d3".
 type Theme struct {
 	Text   string
 	Muted  string
@@ -9,15 +14,14 @@ type Theme struct {
 	Border string
 }
 
+// DefaultTheme returns the noir theme: warm paper text, grey borders
+// and a gold accent.
 func DefaultTheme() Theme {
-	return Theme{
-		Text:   "#e8e1d3",
-		Muted:  "#5c564d",
-		Accent: "#c4a76b",
-		Border: "rounded",
-	}
+	return Theme(config.Default().Theme)
 }
 
+// borderFor returns the border called name ("normal", "thick", "double",
+// "hidden" or "rounded"). Unknown names give the rounded border.
 func borderFor(name string) lipgloss.Border {
 	switch name {
 	case "normal":
@@ -33,20 +37,21 @@ func borderFor(name string) lipgloss.Border {
 	}
 }
 
+// boxStyle is the style of every region: border in Muted, text in Text.
 func (t Theme) boxStyle() lipgloss.Style {
 
 	b := borderFor(t.Border)
 	borderColor := lipgloss.Color(t.Muted)
 	textColor := lipgloss.Color(t.Text)
 
-	style := lipgloss.NewStyle()
-	style = style.Border(b).
+	style := lipgloss.NewStyle().
+		Border(b).
 		BorderForeground(borderColor).
 		Foreground(textColor)
 	return style
-
 }
 
+// titleStyle is the style of the app title: bold, in Accent.
 func (t Theme) titleStyle() lipgloss.Style {
 	titleColor := lipgloss.Color(t.Accent)
 

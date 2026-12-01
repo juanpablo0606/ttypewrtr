@@ -17,3 +17,9 @@ list = "alt+l"
 #basic commands
 save = "ctrl+s"
 quit = "ctrl+q"
+
+[theme]
+text   = "#e8e1d3"
+muted  = "#5c564d"
+accent = "#c4a76b"
+border = "double"
