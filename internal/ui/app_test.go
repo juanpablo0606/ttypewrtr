@@ -20,7 +20,7 @@ func newTestApp(t *testing.T, w, h int) App {
 	if err != nil {
 		t.Fatal(err)
 	}
-	next, _ := New(ed).Update(tea.WindowSizeMsg{Width: w, Height: h})
+	next, _ := New(ed, DefaultTheme()).Update(tea.WindowSizeMsg{Width: w, Height: h})
 	app, ok := next.(App)
 	if !ok {
 		t.Fatalf("Update returned %T, want ui.App", next)

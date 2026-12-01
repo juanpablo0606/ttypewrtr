@@ -12,7 +12,7 @@ type Theme struct {
 func DefaultTheme() Theme {
 	return Theme{
 		Text:   "#e8e1d3",
-		Muted:  "#ff0000",
+		Muted:  "#5c564d",
 		Accent: "#c4a76b",
 		Border: "rounded",
 	}
@@ -40,11 +40,9 @@ func (t Theme) boxStyle() lipgloss.Style {
 	textColor := lipgloss.Color(t.Text)
 
 	style := lipgloss.NewStyle()
-	style.Border(b)
-	style.BorderForeground(borderColor)
-	style.Foreground(textColor)
-	style.UnsetBorderRight()
-
+	style = style.Border(b).
+		BorderForeground(borderColor).
+		Foreground(textColor)
 	return style
 
 }
